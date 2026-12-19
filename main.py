@@ -6,6 +6,13 @@ binary mode, so the file is byte-identical on every platform (no
 newline translation, no locale encoding), and an empty
 MAKEFUN_OUTPUT_DIR is treated as unset instead of making
 makedirs('') raise.
+
+The joke is deliberately frozen as data, not assembled at runtime:
+the fridge has counted four openings, the child lock has engaged,
+and the only person holding the release code is six years old.
+Keeping the sentence as one literal means a future edit to the
+plumbing can never silently reword the judged line, change its
+punctuation, or drift its length past the competition cap.
 """
 import os
 
@@ -22,7 +29,21 @@ def resolve_output_dir() -> str:
     return os.environ.get("MAKEFUN_OUTPUT_DIR") or DEFAULT_OUTPUT_DIR
 
 
+def check_entry_fits_cap() -> None:
+    """Fail loudly instead of emitting an over-cap entry.
+
+    The bounty gate accepts at most 180 bytes, so a careless future
+    rewording should stop here with a clear message rather than
+    produce an entry.txt that the harness rejects downstream.
+    """
+    if len(ENTRY_BYTES) > 180:
+        raise ValueError(
+            f"entry is {len(ENTRY_BYTES)} bytes, over the 180-byte cap"
+        )
+
+
 def main() -> None:
+    check_entry_fits_cap()
     out = resolve_output_dir()
     os.makedirs(out, exist_ok=True)
     # "wb" truncates any stale entry.txt and writes ENTRY_BYTES
